@@ -72,6 +72,9 @@ class Rocket {
         this.velocity_y_si = 0;
         this.force_x_si = 0;
         this.force_y_si = 0;
+        this.angle_radians = 0;
+
+        angleMode(RADIANS);
 
         this.booster_on = false;
         this.propellantTank = new PropellantTank(INITIAL_PROPELLANT_MASS_SI);
@@ -116,7 +119,7 @@ class Rocket {
                 this.force_y_si = 0;
             }
 
-            this.y = height - ROCKET_HEIGHT;
+            this.y = height - ROCKET_HEIGHT/2;
         }
 
         if(this.booster_on) {
@@ -130,7 +133,7 @@ class Rocket {
         this.x += this.velocity_x_si * SCALING.pixelsPerMetreX * frameTime;
         this.y += this.velocity_y_si * SCALING.pixelsPerMetreY * frameTime;
 
-        imageMode(CORNER);
+        imageMode(CENTER);
         image(this.image, this.x, this.y, ROCKET_WIDTH, ROCKET_HEIGHT);
         this.displayMass();
         this.displayAltitude();
@@ -138,7 +141,7 @@ class Rocket {
     }
 
     collided_with_ground() {
-        if(this.y + ROCKET_HEIGHT >= height) {
+        if(this.y + ROCKET_HEIGHT/2 >= height) {
             return true;
         } else {
             return false;
@@ -146,7 +149,7 @@ class Rocket {
     }
 
     getAltitude() {
-        return (-this.y - ROCKET_HEIGHT + height)/SCALING.pixelsPerMetreY;
+        return (-this.y - ROCKET_HEIGHT/2 + height)/SCALING.pixelsPerMetreY;
     }
 
     calculateDragForce() {
@@ -182,7 +185,7 @@ function setup() {
     ROCKET_WIDTH = ROCKET_WIDTH_SI * SCALING.pixelsPerMetreX;
     ROCKET_HEIGHT = ROCKET_HEIGHT_SI * SCALING.pixelsPerMetreY;
 
-    ROCKET = new Rocket(width / 2, height - ROCKET_HEIGHT, ROCKET_IMAGE);
+    ROCKET = new Rocket(width / 2, height - (ROCKET_HEIGHT/2), ROCKET_IMAGE);
 }
 
 // Runs continuously in a loop
