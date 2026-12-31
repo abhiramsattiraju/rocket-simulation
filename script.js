@@ -40,6 +40,14 @@ class PropellantTank {
         }
     }
 
+    isEmpty() {
+        if(this.mass_of_propellant_left_si <= 0) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     consumePropellant (mass_si) {
         this.mass_of_propellant_left_si -= mass_si;
 
@@ -63,7 +71,7 @@ class Rocket {
         this.force_y_si = 0;
 
         this.booster_on = false;
-        this.propllantTank = new PropellantTank(INITIAL_PROPELLANT_MASS_SI);
+        this.propellantTank = new PropellantTank(INITIAL_PROPELLANT_MASS_SI);
 
         this.image = image;
     }
@@ -72,8 +80,14 @@ class Rocket {
         let frameTime = deltaTime / 1000;
 
         if(keyIsDown(UP_ARROW)) {
-            this.booster_on = true;
+            if(!this.propellantTank.isEmpty()) {
+                this.booster_on = true;
+            }
         } else {
+            this.booster_on = false;
+        }
+
+        if(this.propellantTank.isEmpty()) {
             this.booster_on = false;
         }
 
@@ -95,7 +109,7 @@ class Rocket {
         }
 
         if(this.booster_on) {
-            ROCKET.propllantTank.consumePropellant(PROPELLANT_CONSUMPTION_RATE_SI * frameTime);
+            this.propellantTank.consumePropellant(PROPELLANT_CONSUMPTION_RATE_SI * frameTime);
         }
 
         this.velocity_x_si += (this.force_x_si / ROCKET_MASS_SI) * frameTime;
@@ -117,7 +131,7 @@ class Rocket {
     }
 
     drawPropellantTank() {
-        this.propllantTank.draw();
+        this.propellantTank.draw();
     }
 }
 
