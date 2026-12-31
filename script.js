@@ -11,8 +11,8 @@ let ROCKET_HEIGHT_SI = 30;
 let ROCKET_MASS_SI = 1000;
 
 let BOOSTER_FORCE_SI = -10000;
-let PROPELLANT_TANK_CAPACITY_SI = 2000;
 let INITIAL_PROPELLANT_MASS_SI = 500;
+let PROPELLANT_CONSUMPTION_RATE_SI = 50;
 
 let ROCKET_IMAGE;
 let ROCKET_WIDTH;
@@ -26,31 +26,30 @@ class Scaling {
 }
 
 class PropellantTank {
-    constructor (capacity_si, initial_mass_si) {
-        this.capacity_si = capacity_si;
+    constructor (initial_mass_si) {
         this.mass_si = initial_mass_si;
 
-        this.volume_of_propellant_left_si = this.capacity_si;
+        this.mass_of_propellant_left_si = this.mass_si;
     }
 
-    hasPropellant (volume_si) {
-        if(this.volume_of_propellant_left_si >= volume_si) {
+    hasPropellant (mass_si) {
+        if(this.mass_of_propellant_left_si >= mass_si) {
             return true;
         } else {
             return false;
         }
     }
 
-    consumePropellant (volume_si) {
-        this.volume_of_propellant_left_si -= volume_si;
+    consumePropellant (mass_si) {
+        this.mass_of_propellant_left_si -= mass_si;
 
-        if(this.volume_of_propellant_left_si <= 0) {
-            this.volume_of_propellant_left_si = 0;
+        if(this.mass_of_propellant_left_si <= 0) {
+            this.mass_of_propellant_left_si = 0;
         }
     }
 
     draw () {
-        text(`Propellant Left: ${this.volume_of_propellant_left_si.toFixed(2)} m^3`, 10, 20);
+        text(`Propellant Left: ${this.mass_of_propellant_left_si.toFixed(2)} kg`, 10, 20);
     }
 }
 
@@ -64,7 +63,7 @@ class Rocket {
         this.force_y_si = 0;
 
         this.booster_on = false;
-        this.propllantTank = new PropellantTank(PROPELLANT_TANK_CAPACITY_SI, INITIAL_PROPELLANT_MASS_SI);
+        this.propllantTank = new PropellantTank(INITIAL_PROPELLANT_MASS_SI);
 
         this.image = image;
     }
@@ -93,6 +92,10 @@ class Rocket {
             }
 
             this.y = height - ROCKET_HEIGHT;
+        }
+
+        if(this.booster_on) {
+            ROCKET.propllantTank.consumePropellant(PROPELLANT_CONSUMPTION_RATE_SI * frameTime);
         }
 
         this.velocity_x_si += (this.force_x_si / ROCKET_MASS_SI) * frameTime;
