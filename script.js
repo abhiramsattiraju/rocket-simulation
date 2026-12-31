@@ -77,6 +77,10 @@ class Rocket {
         this.propellantTank = new PropellantTank(INITIAL_PROPELLANT_MASS_SI);
         this.mass_si = ROCKET_MASS_SI + this.propellantTank.mass_si;
 
+        // Multiply this with velocity^2 to get the drag force.
+        this.drag_multiplier = 0.5 * AIR_DENSITY_SI * ROCKET_DRAG_COEFFICIENT *
+                               Math.PI * Math.pow(ROCKET_WIDTH_SI / 2, 2);
+
         this.image = image;
     }
 
@@ -145,8 +149,7 @@ class Rocket {
     }
 
     calculateDragForce() {
-        return 0.5 * AIR_DENSITY_SI * this.velocity_y_si * this.velocity_y_si * ROCKET_DRAG_COEFFICIENT *
-               Math.PI * Math.pow(ROCKET_WIDTH_SI / 2, 2);
+        return this.drag_multiplier * this.velocity_y_si * this.velocity_y_si;
     }
 
     drawPropellantTank() {
