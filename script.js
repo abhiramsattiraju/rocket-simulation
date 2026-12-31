@@ -10,7 +10,7 @@ let ROCKET_WIDTH_SI = 10;
 let ROCKET_HEIGHT_SI = 30;
 let ROCKET_MASS_SI = 1000;
 
-let BOOSTER_FORCE = -10000;
+let BOOSTER_FORCE_SI = -10000;
 
 let ROCKET_IMAGE;
 let ROCKET_WIDTH;
@@ -49,13 +49,13 @@ class Rocket {
         if(!this.collided_with_ground()) {
             this.force_y_si = ROCKET_MASS_SI * GRAVITATIONAL_ACCELERATION_SI;
             if(this.booster_on) {
-                this.force_y_si += BOOSTER_FORCE;
+                this.force_y_si += BOOSTER_FORCE_SI;
             }
         } else {
             this.velocity_y_si = 0;
             
             if(this.booster_on) {
-                this.force_y_si = BOOSTER_FORCE;
+                this.force_y_si = BOOSTER_FORCE_SI;
             } else {
                 this.force_y_si = 0;
             }
