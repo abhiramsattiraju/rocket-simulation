@@ -72,7 +72,7 @@ class Rocket {
         this.velocity_y_si = 0;
         this.force_x_si = 0;
         this.force_y_si = 0;
-        this.angle_radians = 0;
+        this.angle_radians = Math.PI/4;  // Angle of the rocket: Positive is anticlockwise.
 
         angleMode(RADIANS);
 
@@ -134,7 +134,13 @@ class Rocket {
         this.y += this.velocity_y_si * SCALING.pixelsPerMetreY * frameTime;
 
         imageMode(CENTER);
-        image(this.image, this.x, this.y, ROCKET_WIDTH, ROCKET_HEIGHT);
+
+        push();
+        translate(this.x, this.y);
+        rotate(-this.angle_radians);
+        image(this.image, 0, 0, ROCKET_WIDTH, ROCKET_HEIGHT);
+        pop();
+
         this.displayMass();
         this.displayAltitude();
         this.displayVelocity();
