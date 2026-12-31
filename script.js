@@ -127,8 +127,8 @@ class Rocket {
         this.velocity_x_si += (this.force_x_si / this.mass_si) * frameTime;
         this.velocity_y_si += (this.force_y_si / this.mass_si) * frameTime;
 
-        this.x += this.velocity_x_si * SCALING.pixelsPerMetreX;
-        this.y += this.velocity_y_si * SCALING.pixelsPerMetreY;
+        this.x += this.velocity_x_si * SCALING.pixelsPerMetreX * frameTime;
+        this.y += this.velocity_y_si * SCALING.pixelsPerMetreY * frameTime;
 
         imageMode(CORNER);
         image(this.image, this.x, this.y, ROCKET_WIDTH, ROCKET_HEIGHT);
