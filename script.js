@@ -10,7 +10,7 @@ let ROCKET_WIDTH_SI = 10;
 let ROCKET_HEIGHT_SI = 30;
 let ROCKET_MASS_SI = 1000;
 
-let BOOSTER_FORCE_SI = -10000;
+let BOOSTER_FORCE_SI = -20000;
 let INITIAL_PROPELLANT_MASS_SI = 500;
 let PROPELLANT_CONSUMPTION_RATE_SI = 50;
 
@@ -72,6 +72,7 @@ class Rocket {
 
         this.booster_on = false;
         this.propellantTank = new PropellantTank(INITIAL_PROPELLANT_MASS_SI);
+        this.mass_si = ROCKET_MASS_SI + this.propellantTank.mass_si;
 
         this.image = image;
     }
@@ -92,7 +93,7 @@ class Rocket {
         }
 
         if(!this.collided_with_ground()) {
-            this.force_y_si = ROCKET_MASS_SI * GRAVITATIONAL_ACCELERATION_SI;
+            this.force_y_si = this.mass_si * GRAVITATIONAL_ACCELERATION_SI;
             if(this.booster_on) {
                 this.force_y_si += BOOSTER_FORCE_SI;
             }
@@ -110,16 +111,18 @@ class Rocket {
 
         if(this.booster_on) {
             this.propellantTank.consumePropellant(PROPELLANT_CONSUMPTION_RATE_SI * frameTime);
+            this.mass_si = ROCKET_MASS_SI + this.propellantTank.mass_of_propellant_left_si;
         }
 
-        this.velocity_x_si += (this.force_x_si / ROCKET_MASS_SI) * frameTime;
-        this.velocity_y_si += (this.force_y_si / ROCKET_MASS_SI) * frameTime;
+        this.velocity_x_si += (this.force_x_si / this.mass_si) * frameTime;
+        this.velocity_y_si += (this.force_y_si / this.mass_si) * frameTime;
 
         this.x += this.velocity_x_si * SCALING.pixelsPerMetreX;
         this.y += this.velocity_y_si * SCALING.pixelsPerMetreY;
 
         imageMode(CORNER);
         image(this.image, this.x, this.y, ROCKET_WIDTH, ROCKET_HEIGHT);
+        this.displayMass();
     }
 
     collided_with_ground() {
@@ -132,6 +135,10 @@ class Rocket {
 
     drawPropellantTank() {
         this.propellantTank.draw();
+    }
+
+    displayMass() {
+        text(`(Rocket + Propellant) Mass: ${this.mass_si.toFixed(2)} kg`, 10, 40);
     }
 }
 
