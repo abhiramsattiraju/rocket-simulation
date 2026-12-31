@@ -134,6 +134,7 @@ class Rocket {
         image(this.image, this.x, this.y, ROCKET_WIDTH, ROCKET_HEIGHT);
         this.displayMass();
         this.displayAltitude();
+        this.displayVelocity();
     }
 
     collided_with_ground() {
@@ -162,6 +163,10 @@ class Rocket {
 
     displayAltitude() {
         text(`Altitude: ${this.getAltitude().toFixed(2)} m`, 10, 60);
+    }
+
+    displayVelocity() {
+        text(`Velocity: ${this.velocity_y_si.toFixed(2)} m/s`, 10, 80);
     }
 }
 
