@@ -123,6 +123,7 @@ class Rocket {
         imageMode(CORNER);
         image(this.image, this.x, this.y, ROCKET_WIDTH, ROCKET_HEIGHT);
         this.displayMass();
+        this.displayAltitude();
     }
 
     collided_with_ground() {
@@ -133,12 +134,20 @@ class Rocket {
         }
     }
 
+    getAltitude() {
+        return (-this.y - ROCKET_HEIGHT + height)/SCALING.pixelsPerMetreY;
+    }
+
     drawPropellantTank() {
         this.propellantTank.draw();
     }
 
     displayMass() {
         text(`(Rocket + Propellant) Mass: ${this.mass_si.toFixed(2)} kg`, 10, 40);
+    }
+
+    displayAltitude() {
+        text(`Altitude: ${this.getAltitude().toFixed(2)} m`, 10, 60);
     }
 }
 
