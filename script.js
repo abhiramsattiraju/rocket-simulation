@@ -72,7 +72,7 @@ class Rocket {
         this.velocity_y_si = 0;
         this.force_x_si = 0;
         this.force_y_si = 0;
-        this.angle_radians = Math.PI/4;  // Angle of the rocket: Positive is anticlockwise.
+        this.angle_radians = 0;  // Angle of the rocket: Positive is anticlockwise.
 
         angleMode(RADIANS);
 
@@ -96,6 +96,13 @@ class Rocket {
             }
         } else {
             this.booster_on = false;
+        }
+
+        if(keyIsDown(LEFT_ARROW)) {
+            this.angle_radians += 0.05;
+        }
+        if(keyIsDown(RIGHT_ARROW)) {
+            this.angle_radians -= 0.05;
         }
 
         if(this.propellantTank.isEmpty()) {
