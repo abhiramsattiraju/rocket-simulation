@@ -17,6 +17,8 @@ let PROPELLANT_CONSUMPTION_RATE_SI = 50;
 let ROCKET_DRAG_COEFFICIENT = 0.3;
 let AIR_DENSITY_SI = 1.225;
 
+let RESTORING_TORQUE_CONSTANT = 50_000;
+
 let ROCKET_IMAGE;
 let ROCKET_WIDTH;
 let ROCKET_HEIGHT;
@@ -73,6 +75,8 @@ class Rocket {
         this.force_x_si = 0;
         this.force_y_si = 0;
         this.angle_radians = 0;  // Angle of the rocket: Positive is anticlockwise.
+        this.angular_velocity_si = 0;
+        this.torque_si = 0;
 
         angleMode(RADIANS);
 
@@ -84,7 +88,13 @@ class Rocket {
         this.drag_multiplier = 0.5 * AIR_DENSITY_SI * ROCKET_DRAG_COEFFICIENT *
                                Math.PI * Math.pow(ROCKET_WIDTH_SI / 2, 2);
 
+        this.setMomentOfInertia();
+
         this.image = image;
+    }
+
+    setMomentOfInertia() {
+        this.moment_of_inertia_si = (1 / 12) * this.mass_si * (3 * Math.pow(ROCKET_WIDTH_SI / 2, 2) + Math.pow(ROCKET_HEIGHT_SI, 2));
     }
 
     draw() {
@@ -109,21 +119,36 @@ class Rocket {
             this.booster_on = false;
         }
 
+        this.setMomentOfInertia();
+
+        // We take the torque due to drag as a restoring torque.
+        this.torque_si = -RESTORING_TORQUE_CONSTANT * this.angle_radians;
+
+        this.angular_velocity_si += (this.torque_si / this.moment_of_inertia_si) * frameTime;
+        this.angle_radians += this.angular_velocity_si * frameTime;
+
         if(!this.collided_with_ground()) {
             this.force_y_si = this.mass_si * GRAVITATIONAL_ACCELERATION_SI;
+            this.force_x_si = 0;
 
             if(this.booster_on) {
-                this.force_y_si += BOOSTER_FORCE_SI;
+                this.force_y_si += this.boosterForceY();
+                this.force_x_si += this.boosterForceX();
             }
 
             this.force_y_si += this.calculateDragForce();
         } else {
             this.velocity_y_si = 0;
+            this.velocity_x_si = 0;
+            this.force_x_si = 0;
+            this.force_y_si = 0;
+            this.angle_radians = 0;
+            this.angular_velocity_si = 0;
+            this.torque_si = 0;
             
             if(this.booster_on) {
-                this.force_y_si = BOOSTER_FORCE_SI;
-            } else {
-                this.force_y_si = 0;
+                this.force_y_si = this.boosterForceY();
+                this.force_x_si = this.boosterForceX();
             }
 
             this.y = height - ROCKET_HEIGHT/2;
@@ -151,6 +176,14 @@ class Rocket {
         this.displayMass();
         this.displayAltitude();
         this.displayVelocity();
+    }
+
+    boosterForceX() {
+        return BOOSTER_FORCE_SI * Math.sin(this.angle_radians);
+    }
+
+    boosterForceY() {
+        return BOOSTER_FORCE_SI * Math.cos(this.angle_radians);
     }
 
     collided_with_ground() {
