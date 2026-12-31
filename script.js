@@ -14,6 +14,9 @@ let BOOSTER_FORCE_SI = -20000;
 let INITIAL_PROPELLANT_MASS_SI = 500;
 let PROPELLANT_CONSUMPTION_RATE_SI = 50;
 
+let ROCKET_DRAG_COEFFICIENT = 0.3;
+let AIR_DENSITY_SI = 1.225;
+
 let ROCKET_IMAGE;
 let ROCKET_WIDTH;
 let ROCKET_HEIGHT;
@@ -94,9 +97,12 @@ class Rocket {
 
         if(!this.collided_with_ground()) {
             this.force_y_si = this.mass_si * GRAVITATIONAL_ACCELERATION_SI;
+
             if(this.booster_on) {
                 this.force_y_si += BOOSTER_FORCE_SI;
             }
+
+            this.force_y_si += this.calculateDragForce();
         } else {
             this.velocity_y_si = 0;
             
@@ -136,6 +142,11 @@ class Rocket {
 
     getAltitude() {
         return (-this.y - ROCKET_HEIGHT + height)/SCALING.pixelsPerMetreY;
+    }
+
+    calculateDragForce() {
+        return 0.5 * AIR_DENSITY_SI * this.velocity_y_si * this.velocity_y_si * ROCKET_DRAG_COEFFICIENT *
+               Math.PI * Math.pow(ROCKET_WIDTH_SI / 2, 2);
     }
 
     drawPropellantTank() {
