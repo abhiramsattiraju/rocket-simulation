@@ -232,7 +232,7 @@ class Rocket {
 }
 
 function preload() {
-    ROCKET_IMAGE = loadImage('/rocket.png');
+    ROCKET_IMAGE = loadImage('rocket.png');
 }
 
 // Runs once when the sketch starts
