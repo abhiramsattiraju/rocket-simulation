@@ -15,7 +15,8 @@ let INITIAL_PROPELLANT_MASS_SI = 800;
 let PROPELLANT_CONSUMPTION_RATE_SI = 8;
 
 let ROCKET_DRAG_COEFFICIENT = 0.3;
-let AIR_DENSITY_SI = 1.225;
+let AIR_DENSITY_SEA_LEVEL_SI = 1.225;
+let SCALE_HEIGHT_SI = 8500;  // The height where air density drops by 63%.
 
 let RESTORING_TORQUE_CONSTANT = 11;
 
@@ -84,8 +85,8 @@ class Rocket {
         this.propellantTank = new PropellantTank(INITIAL_PROPELLANT_MASS_SI);
         this.mass_si = ROCKET_MASS_SI + this.propellantTank.mass_si;
 
-        // Multiply this with velocity^2 to get the drag force.
-        this.drag_multiplier = 0.5 * AIR_DENSITY_SI * ROCKET_DRAG_COEFFICIENT *
+        // Multiply this with velocity^2 * density of air to get the drag force.
+        this.drag_multiplier = 0.5 * ROCKET_DRAG_COEFFICIENT *
                                Math.PI * Math.pow(ROCKET_WIDTH_SI / 2, 2);
 
         this.setMomentOfInertia();
@@ -180,6 +181,7 @@ class Rocket {
         this.displayMass();
         this.displayAltitude();
         this.displayVelocity();
+        this.displayDragForce();
     }
 
     boosterForceX() {
@@ -203,7 +205,8 @@ class Rocket {
     }
 
     calculateDragForce() {
-        return this.drag_multiplier * this.velocity_y_si * this.velocity_y_si;
+        let airDensity = AIR_DENSITY_SEA_LEVEL_SI * Math.E ** (-this.getAltitude() / SCALE_HEIGHT_SI);
+        return this.drag_multiplier * this.velocity_y_si * this.velocity_y_si * airDensity;
     }
 
     drawPropellantTank() {
@@ -220,6 +223,10 @@ class Rocket {
 
     displayVelocity() {
         text(`Velocity: ${this.velocity_y_si.toFixed(2)} m/s`, 10, 80);
+    }
+
+    displayDragForce() {
+        text(`Drag Force: ${this.calculateDragForce().toFixed(2)} N`, 10, 100);
     }
 }
 
