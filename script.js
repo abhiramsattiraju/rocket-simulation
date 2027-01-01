@@ -10,7 +10,7 @@ let ROCKET_WIDTH_SI = 0.6;
 let ROCKET_HEIGHT_SI = 2;
 let ROCKET_MASS_SI = 1000;
 
-let BOOSTER_FORCE_SI = -20000;
+let BOOSTER_FORCE_SI = -25000;
 let INITIAL_PROPELLANT_MASS_SI = 800;
 let PROPELLANT_CONSUMPTION_RATE_SI = 8;
 
@@ -206,7 +206,8 @@ class Rocket {
 
     calculateDragForce() {
         let airDensity = AIR_DENSITY_SEA_LEVEL_SI * Math.E ** (-this.getAltitude() / SCALE_HEIGHT_SI);
-        return this.drag_multiplier * this.velocity_y_si * this.velocity_y_si * airDensity;
+        // Math.abs ensures that the drag force is in the correct direction always - be it an ascending or falling rocket.
+        return this.drag_multiplier * this.velocity_y_si * -Math.abs(this.velocity_y_si) * airDensity;
     }
 
     drawPropellantTank() {
