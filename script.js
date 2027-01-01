@@ -138,6 +138,10 @@ class Rocket {
 
             this.force_y_si += this.calculateDragForce();
         } else {
+            if(this.velocity_y_si > 0) {
+                console.log("Rocket has collided with the ground. Velocity: " + this.velocity_y_si.toFixed(2) + " m/s");
+            }
+
             this.velocity_y_si = 0;
             this.velocity_x_si = 0;
             this.force_x_si = 0;
